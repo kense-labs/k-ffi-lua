@@ -12,5 +12,7 @@ fn main() {
     assert(ffi_lua::lua_diagnostic(ov.rc) == "Lua stack overflow");
 
     assert(ffi_lua::pop_values(s, 2) && s.top == 0);
+    let e1 = ffi_lua::push_value(s, 99, 0);
+    assert(!e1.ok && e1.rc == 1);
     print("E2E OK");
 }
