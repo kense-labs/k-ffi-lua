@@ -1,7 +1,7 @@
 namespace ffi_lua;
 
 import std;
-import .internal.core;
+import .internal.ffi_lua_core;
 
 struct LuaStack {
     cap:  i64     = 8,
@@ -23,7 +23,7 @@ fn lua_diagnostic(rc: i64) -> const u8[:] {
 }
 
 fn push_value(s: LuaStack&, tag: i64, val: i64) -> PushResult {
-    if !core::valid_lua_tag(tag) {
+    if !ffi_lua_core::valid_lua_tag(tag) {
         return PushResult { ok: false, rc: 1, index: s.top };
     }
     if s.top >= s.cap {
