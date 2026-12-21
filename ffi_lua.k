@@ -16,26 +16,26 @@ struct PushResult {
     index: i64  = 0,
 }
 
-fn lua_diagnostic(rc: i64) -> const u8[:] {
+inline fn lua_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "invalid Lua value type tag"; }
     return "Lua stack overflow";
 }
 
-fn push_value(s: LuaStack&, tag: i64, val: i64) -> PushResult {
+inline fn push_value(s: LuaStack&, tag: i64, val: i64) -> PushResult {
     if !ffi_lua_core::valid_lua_tag(tag) {
         return PushResult { ok: false, rc: 1, index: s.top };
     }
     if s.top >= s.cap {
         return PushResult { ok: false, rc: 2, index: s.top };
     }
-    s.tags[s.top] = tag;
-    s.vals[s.top] = val;
+    s.tags[(s.top) & 15] = tag;
+    s.vals[(s.top) & 15] = val;
     s.top += 1;
     return PushResult { ok: true, rc: 0, index: s.top };
 }
 
-fn pop_values(s: LuaStack&, n: i64) -> bool {
+inline fn pop_values(s: LuaStack&, n: i64) -> bool {
     if n < 0 || n > s.top { return false; }
     s.top -= n;
     return true;
